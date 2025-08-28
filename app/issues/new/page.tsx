@@ -1,6 +1,5 @@
 "use client"
 import { Button, Callout, TextField } from "@radix-ui/themes"
-import SimpleMDE from "react-simplemde-editor"
 import { Controller, useForm } from "react-hook-form"
 import axios from 'axios'
 import "easymde/dist/easymde.min.css"
@@ -11,6 +10,7 @@ import { createIssueSchema } from "@/app/validationSchemas"
 import { z } from "zod"
 import ErrorMessage from "@/app/components/ErrorMessage"
 import Spinner from "@/app/components/Spinner"
+import SimpleMDE from "@/app/components/SimpleMDEEditor"
 
 type IssueForm = z.infer<typeof createIssueSchema>
 
