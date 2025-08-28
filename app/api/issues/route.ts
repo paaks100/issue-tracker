@@ -3,8 +3,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createIssueSchema } from '../../validationSchemas'
 
 export async function GET(request: NextRequest) {
-    const issues = await prisma.issue.findMany();
-    return NextResponse.json(issues);
+    const issues = await prisma.issue.findMany()
+    return NextResponse.json(issues)
 }
 
 export async function POST(request: NextRequest) {
