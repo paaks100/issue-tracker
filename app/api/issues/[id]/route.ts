@@ -1,4 +1,4 @@
-import { createIssueSchema } from "@/app/validationSchemas";
+import { issueSchema } from "@/app/validationSchemas";
 import prisma from "@/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -11,12 +11,12 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     return NextResponse.json(issue);
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
     const body = await request.json();
-    const validation = createIssueSchema.safeParse(body);
+    const validation = issueSchema.safeParse(body);
 
     if (!validation.success)
-        return NextResponse.json(validation.error.issues, { status: 400 });
+        return NextResponse.json(validation.error.format(), { status: 400 });
 
     const issue = await prisma.issue.findUnique({
         where: { id: parseInt(params.id) }
@@ -29,8 +29,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
         where: { id: issue.id },
         data: {
             title: body.title,
-            description: body.description,
-            status: body.status
+            description: body.description
         }
     })
 
@@ -48,6 +47,6 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
     await prisma.issue.delete({
         where: { id: issue.id }
     });
-    
+
     return NextResponse.json({});
 }
