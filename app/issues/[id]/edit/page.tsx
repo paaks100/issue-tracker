@@ -1,6 +1,6 @@
 import prisma from "@/prisma/client"
-import IssueForm from "../../_components/IssueForm"
 import { notFound } from "next/navigation"
+import EditIssuePageClient from "./EditIssuePageClient"
 
 interface Props {
     params: { id: string }
@@ -14,7 +14,7 @@ const EditIssuePage = async ({ params: { id } }: Props) => {
     if (!issue) notFound()
 
     return (
-        <IssueForm issue={issue} />
+        <EditIssuePageClient issue={issue} />
     )
 }
 

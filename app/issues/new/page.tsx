@@ -1,8 +1,8 @@
-import IssueForm from "../_components/IssueForm"
+import NewIssuePageClient from "./NewIssuePageClient"
 
 const NewIssuePage = () => {
     return (
-        <IssueForm />
+        <NewIssuePageClient />
     )
 }
 
