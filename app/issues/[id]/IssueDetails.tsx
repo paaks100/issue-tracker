@@ -1,7 +1,7 @@
 import IssueStatusBadge from "@/app/components/IssueStatusBadge"
 import { Issue } from "@prisma/client";
 import { Card, Flex, Text, Heading } from "@radix-ui/themes"
-import ReactMarkdown from "react-markdown"
+import Markdown from "react-markdown"
 
 const IssueDetails = ({issue}: {issue: Issue}) => {
     return (
@@ -12,7 +12,7 @@ const IssueDetails = ({issue}: {issue: Issue}) => {
                 <Text>{issue.createdAt.toDateString()}</Text>
             </Flex>
             <Card className="prose" mt="4">
-                <ReactMarkdown>{issue.description}</ReactMarkdown>
+                <Markdown>{issue.description}</Markdown>
             </Card>
         </>
     )

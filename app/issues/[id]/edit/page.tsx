@@ -2,13 +2,10 @@ import prisma from "@/prisma/client"
 import { notFound } from "next/navigation"
 import EditIssuePageClient from "./EditIssuePageClient"
 
-interface Props {
-    params: { id: string }
-}
-
-const EditIssuePage = async ({ params: { id } }: Props) => {
+const EditIssuePage = async (props: { params: Promise<{ id: string }> }) => {
+    const params = await props.params
     const issue = await prisma.issue.findUnique({
-        where: { id: parseInt(id) }
+        where: { id: parseInt(params.id) }
     })
 
     if (!issue) notFound()
