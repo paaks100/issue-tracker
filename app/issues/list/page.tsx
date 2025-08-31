@@ -1,7 +1,7 @@
 import prisma from "@/prisma/client"
 import { Link, Table } from "@radix-ui/themes"
-import IssueStatusBadge from "../components/IssueStatusBadge"
 import IssueActions from "./IssueActions"
+import IssueStatusBadge from "@/app/components/IssueStatusBadge"
 
 const IssuesPage = async () => {
   const issues = await prisma.issue.findMany()
