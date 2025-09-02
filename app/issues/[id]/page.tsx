@@ -25,7 +25,7 @@ const IssueDetailPage = async (props: { params: Promise<{ id: string }> }) => {
             {session &&
                 <Box>
                     <Flex direction="column" gap="4">
-                        <AssigneeSelect />
+                        <AssigneeSelect issue={issue} />
                         <EditIssueButton issueId={issue.id} />
                         <DeleteIssueButton issueId={issue.id} />
                     </Flex>

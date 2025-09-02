@@ -1,5 +1,5 @@
 import authOptions from "@/app/auth/authOptions";
-import { issueSchema } from "@/app/validationSchemas";
+import { patchIssueSchema } from "@/app/validationSchemas";
 import prisma from "@/prisma/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
@@ -15,19 +15,24 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
 }
 
 export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
-    const session = await getServerSession(authOptions)
-    if (!session) return NextResponse.json({}, { status: 401 })
+    const session = await getServerSession(authOptions);
+    if (!session) return NextResponse.json({}, { status: 401 });
 
     const params = await props.params;
     const body = await request.json();
-    const validation = issueSchema.safeParse(body);
+    const validation = patchIssueSchema.safeParse(body);
 
     if (!validation.success)
         return NextResponse.json(validation.error.format(), { status: 400 });
 
-    const issue = await prisma.issue.findUnique({
-        where: { id: parseInt(params.id) }
-    });
+    const { assignedToUserId, title, description } = body;
+    if (assignedToUserId) {
+        const user = await prisma.user.findUnique({ where: { id: assignedToUserId } });
+        if (!user)
+            return NextResponse.json({ error: 'User not found' }, { status: 400 });
+    }
+
+    const issue = await prisma.issue.findUnique({ where: { id: parseInt(params.id) } });
 
     if (!issue)
         return NextResponse.json({ error: 'Issue not found' }, { status: 404 });
@@ -35,22 +40,21 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
     const updatedIssue = await prisma.issue.update({
         where: { id: issue.id },
         data: {
-            title: body.title,
-            description: body.description
+            title,
+            description,
+            assignedToUserId
         }
-    })
+    });
 
     return NextResponse.json(updatedIssue);
 }
 
 export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {
-    const session = await getServerSession(authOptions)
-    if (!session) return NextResponse.json({}, { status: 401 })
+    const session = await getServerSession(authOptions);
+    if (!session) return NextResponse.json({}, { status: 401 });
 
     const params = await props.params;
-    const issue = await prisma.issue.findUnique({
-        where: { id: parseInt(params.id) }
-    });
+    const issue = await prisma.issue.findUnique({ where: { id: parseInt(params.id) } });
 
     if (!issue)
         return NextResponse.json({ error: 'Issue not found' }, { status: 404 });
