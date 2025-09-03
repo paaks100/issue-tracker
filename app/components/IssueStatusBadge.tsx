@@ -7,8 +7,8 @@ interface Props {
 
 const statusMap: Record<Status, { label: string, color: "red" | "green" | "violet" }> = {
     OPEN: { label: "Open", color: "red" },
-    CLOSED: { label: "In Progress", color: "green" },
-    IN_PROGRESS: { label: "Closed", color: "violet" }
+    CLOSED: { label: "Closed", color: "green" },
+    IN_PROGRESS: { label: "In Progress", color: "violet" }
 }
 
 const IssueStatusBadge = ({ status }: Props) => {

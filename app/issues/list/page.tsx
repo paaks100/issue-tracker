@@ -2,9 +2,16 @@ import prisma from "@/prisma/client"
 import { Link, Table } from "@radix-ui/themes"
 import IssueActions from "./IssueActions"
 import IssueStatusBadge from "@/app/components/IssueStatusBadge"
+import { Status } from "@prisma/client"
 
-const IssuesPage = async () => {
-  const issues = await prisma.issue.findMany()
+interface Props {
+  searchParams: Promise<{ status: Status }>
+}
+
+const IssuesPage = async (props: Props) => {
+  const searchParams = await props.searchParams
+  const status = Object.values(Status).includes(searchParams.status) ? searchParams.status : undefined
+  const issues = await prisma.issue.findMany({ where: { status } })
 
   return (
     <div>
