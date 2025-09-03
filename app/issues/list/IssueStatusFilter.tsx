@@ -14,16 +14,18 @@ const IssueStatusFilter = () => {
     const router = useRouter()
     const searchParams = useSearchParams()
 
-    return (
-        <Select.Root defaultValue={searchParams.get("status") || ""} onValueChange={(status) => {
-            const params = new URLSearchParams()
-            const orderBy = searchParams.get("orderBy")
-            if (status !== "ALL") params.append("status", status)
-            if (orderBy) params.append("orderBy", orderBy)
+    const filterByStatus = (status: string) => {
+        const params = new URLSearchParams()
+        const orderBy = searchParams.get("orderBy")
+        if (status !== "ALL") params.append("status", status)
+        if (orderBy) params.append("orderBy", orderBy)
 
-            const query = params.size ? `?${params.toString()}` : ""
-            router.push(`/issues/list${query}`)
-        }}>
+        const query = params.size ? `?${params.toString()}` : ""
+        router.push(`/issues/list${query}`)
+    }
+
+    return (
+        <Select.Root defaultValue={searchParams.get("status") || ""} onValueChange={filterByStatus}>
             <Select.Trigger placeholder="Filter by status..." />
             <Select.Content>
                 {statuses.map(status =>
