@@ -1,17 +1,31 @@
 import prisma from "@/prisma/client"
 import { Link, Table } from "@radix-ui/themes"
+import NextLink from "next/link"
 import IssueActions from "./IssueActions"
 import IssueStatusBadge from "@/app/components/IssueStatusBadge"
-import { Status } from "@prisma/client"
+import { Issue, Status } from "@prisma/client"
+import { ArrowUpIcon } from "@radix-ui/react-icons"
 
 interface Props {
-  searchParams: Promise<{ status: Status }>
+  searchParams: Promise<{ status: Status, orderBy: keyof Issue }>
 }
 
 const IssuesPage = async (props: Props) => {
   const searchParams = await props.searchParams
+
+  const columns: { label: string, value: keyof Issue, className?: string }[] = [
+    { label: "Issue", value: "title" },
+    { label: "Status", value: "status", className: "hidden md:table-cell" },
+    { label: "Created", value: "createdAt", className: "hidden md:table-cell" }
+  ]
+
   const status = Object.values(Status).includes(searchParams.status) ? searchParams.status : undefined
-  const issues = await prisma.issue.findMany({ where: { status } })
+  const orderBy = columns
+    .map(col => col.value)
+    .includes(searchParams.orderBy)
+    ? { [searchParams.orderBy]: "asc" }
+    : undefined
+  const issues = await prisma.issue.findMany({ where: { status }, orderBy })
 
   return (
     <div>
@@ -19,9 +33,16 @@ const IssuesPage = async (props: Props) => {
       <Table.Root variant="surface">
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeaderCell>Issue</Table.ColumnHeaderCell>
-            <Table.ColumnHeaderCell className="hidden md:table-cell">Status</Table.ColumnHeaderCell>
-            <Table.ColumnHeaderCell className="hidden md:table-cell">Created</Table.ColumnHeaderCell>
+            {columns.map(col => (
+              <Table.ColumnHeaderCell
+                key={col.value}
+                className={col.className}
+              >
+                <NextLink href={{ query: { ...searchParams, orderBy: col.value } }}>{col.label}</NextLink>
+                {col.value === searchParams.orderBy && <ArrowUpIcon className="inline" />}
+              </Table.ColumnHeaderCell>
+            ))}
+
           </Table.Row>
         </Table.Header>
 
